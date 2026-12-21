@@ -39,3 +39,16 @@ gh secret set BENCH_RABBIT_PASS --repo swecc-uw/swecc-infra --body-file /path/to
 ```
 
 After merge, run **Sync Docker Configs**, then on the swarm manager provision the Rabbit user: `s/ops/rabbitmq.sh bench-api` (from [swecc-core](https://github.com/swecc-uw/swecc-core)). Pairs with [swecc-core#62](https://github.com/swecc-uw/swecc-core/pull/62).
+
+### Knowledge service
+
+`knowledge_env` reuses the `DB_*` and `RABBIT_HOST` / `RABBIT_PORT` / `RABBIT_VHOST` secrets and adds three of its own. Set the login before the first sync; the knowledge deploy fails without it.
+
+```bash
+gh secret set KNOWLEDGE_RABBIT_USER --repo swecc-uw/swecc-infra --body-file /path/to/user.txt
+gh secret set KNOWLEDGE_RABBIT_PASS --repo swecc-uw/swecc-infra --body-file /path/to/pass.txt
+```
+
+`KNOWLEDGE_CHANNEL_IDS` is a comma-separated list of Discord channel IDs to capture. While it is unset nothing is stored.
+
+A change to the config triggers **Deploy Knowledge** in swecc-core, which creates or updates the RabbitMQ login itself. Pairs with [swecc-core#100](https://github.com/swecc-uw/swecc-core/pull/100).
