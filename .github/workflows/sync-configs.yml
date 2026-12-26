@@ -254,8 +254,9 @@ jobs:
               echo "No changes detected for ${config_name}"
             else
               echo "${config_name} has changed, updating Docker config..."
-              echo "Differences found:"
-              diff "$old_normalized" "$new_normalized" || true
+              echo "Keys that differ:"
+              # Names only: this log is public and old values are not masked, so never print a diff.
+              bash scripts/config-key-changes.sh "$old_normalized" "$new_normalized" || echo "  (could not list keys)"
 
               if docker config ls --filter name=$config_name -q | grep -q .; then
                 docker config rm $config_name
