@@ -42,7 +42,7 @@ After merge, run **Sync Docker Configs**, then on the swarm manager provision th
 
 ### Knowledge service
 
-`knowledge_env` reuses the `DB_*` and `RABBIT_HOST` / `RABBIT_PORT` / `RABBIT_VHOST` secrets and adds three of its own. Set the login before the first sync; the knowledge deploy fails without it.
+`knowledge_env` reuses the `DB_*` and `RABBIT_HOST` / `RABBIT_PORT` / `RABBIT_VHOST` secrets and adds four of its own. Set the login before the first sync; the knowledge deploy fails without it.
 
 ```bash
 gh secret set KNOWLEDGE_RABBIT_USER --repo swecc-uw/swecc-infra --body-file /path/to/user.txt
@@ -50,5 +50,13 @@ gh secret set KNOWLEDGE_RABBIT_PASS --repo swecc-uw/swecc-infra --body-file /pat
 ```
 
 `KNOWLEDGE_CHANNEL_IDS` is a comma-separated list of Discord channel IDs to capture. While it is unset nothing is stored.
+
+`KNOWLEDGE_API_KEY` is shared by the bot and the knowledge service, so it goes into both `bot_env` and `knowledge_env`. The bot sends it with `/ask`, backfill and moderation requests, and the service refuses requests without it. While it is unset the service refuses all of them and still captures messages.
+
+```bash
+openssl rand -hex 32 | gh secret set KNOWLEDGE_API_KEY --repo swecc-uw/swecc-infra
+```
+
+After setting or changing it, run **Sync Docker Configs**, then **Deploy Bot** in swecc-core. The sync redeploys the knowledge service by itself but not the bot. Pairs with [swecc-core#103](https://github.com/swecc-uw/swecc-core/pull/103).
 
 A change to the config triggers **Deploy Knowledge** in swecc-core, which creates or updates the RabbitMQ login itself. Pairs with [swecc-core#100](https://github.com/swecc-uw/swecc-core/pull/100).
