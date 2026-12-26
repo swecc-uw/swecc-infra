@@ -25,10 +25,13 @@ jobs:
       # <EXISTING_CONFIG>
       # if updating existing config, add new secrets to corresponding config file
 
+      # Keep the quotes in << 'EOF': without them the shell runs any ` or $( in a secret
+      # and expands $NAME, which changes the value and can print part of it in the log.
+
       - name: Create Bot Config
         run: |
           mkdir -p configs
-          cat > configs/bot_env.txt << EOF
+          cat > configs/bot_env.txt << 'EOF'
           DISCORD_TOKEN=${{ secrets.DISCORD_TOKEN }}
           SWECC_SERVER=${{ secrets.SWECC_SERVER }}
           ADMIN_CHANNEL=${{ secrets.ADMIN_CHANNEL }}
@@ -61,7 +64,7 @@ jobs:
 
       - name: Create Chronos Config
         run: |
-          cat > configs/chronos_env.txt << EOF
+          cat > configs/chronos_env.txt << 'EOF'
           AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION=${{ secrets.AWS_DEFAULT_REGION }}
@@ -69,14 +72,14 @@ jobs:
 
       - name: Create Scheduler Config
         run: |
-          cat > configs/scheduler_env.txt << EOF
+          cat > configs/scheduler_env.txt << 'EOF'
           ENV=prod
           SCHEDULER_API_KEY=${{ secrets.SCHEDULER_API_KEY }}
           EOF
 
       - name: Create Server Config
         run: |
-          cat > configs/server_env.txt << EOF
+          cat > configs/server_env.txt << 'EOF'
           DJANGO_DEBUG=${{ secrets.DJANGO_DEBUG }}
           DB_HOST=${{ secrets.DB_HOST }}
           DB_NAME=${{ secrets.DB_NAME }}
@@ -102,7 +105,7 @@ jobs:
 
       - name: Create Sockets Config
         run: |
-          cat > configs/sockets_env.txt << EOF
+          cat > configs/sockets_env.txt << 'EOF'
           DB_HOST=${{ secrets.DB_HOST }}
           DB_NAME=${{ secrets.DB_NAME }}
           DB_PORT=${{ secrets.DB_PORT }}
@@ -117,7 +120,7 @@ jobs:
           EOF
       - name: Create AI Config
         run: |
-          cat > configs/ai_env.txt << EOF
+          cat > configs/ai_env.txt << 'EOF'
           GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
           AI_RABBIT_USER=${{ secrets.AI_RABBIT_USER }}
@@ -133,14 +136,14 @@ jobs:
           # Bench MQ uses dedicated BENCH_RABBIT_* creds (see s/ops/rabbitmq.sh in swecc-core).
           # LLM keys: configs/bench-api.env (values from GitHub secrets below).
           cp configs/server_env.txt configs/bench-api_env.txt
-          cat >> configs/bench-api_env.txt << EOF
+          cat >> configs/bench-api_env.txt << 'EOF'
           ORCH_GATEWAY_PREFIX=${{ secrets.ORCH_GATEWAY_PREFIX }}
           ORCH_PUBLIC_BASE_URL=${{ secrets.ORCH_PUBLIC_BASE_URL }}
           BENCH_RABBIT_USER=${{ secrets.BENCH_RABBIT_USER }}
           BENCH_RABBIT_PASS=${{ secrets.BENCH_RABBIT_PASS }}
           EOF
           grep -vE '^(ANTHROPIC|OPENAI|GOOGLE)_API_KEY=' configs/bench-api.env | grep -v '^#' | grep -v '^[[:space:]]*$' >> configs/bench-api_env.txt
-          cat >> configs/bench-api_env.txt << EOF
+          cat >> configs/bench-api_env.txt << 'EOF'
           ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
           GOOGLE_API_KEY=${{ secrets.GEMINI_API_KEY }}
@@ -148,7 +151,7 @@ jobs:
 
       - name: Create Bench Sandbox Config
         run: |
-          cat > configs/bench-sandbox_env.txt << EOF
+          cat > configs/bench-sandbox_env.txt << 'EOF'
           SANDBOX_HOST=bench-sandbox
           EOF
 
@@ -158,7 +161,7 @@ jobs:
           mkdir -p configs
           {
             grep -vE '^(ANTHROPIC|OPENAI|GOOGLE)_API_KEY=' configs/bench-worker.env | grep -v '^#' | grep -v '^[[:space:]]*$'
-            cat <<EOF
+            cat << 'EOF'
           DB_HOST=${{ secrets.DB_HOST }}
           DB_NAME=${{ secrets.DB_NAME }}
           DB_PORT=${{ secrets.DB_PORT }}
@@ -181,7 +184,7 @@ jobs:
           # Same Postgres and RabbitMQ as server; dedicated KNOWLEDGE_RABBIT_* login
           # (created by s/ops/deploy.sh in swecc-core on each knowledge deploy).
           # KNOWLEDGE_CHANNEL_IDS unset or empty = nothing is captured.
-          cat > configs/knowledge_env.txt << EOF
+          cat > configs/knowledge_env.txt << 'EOF'
           DB_HOST=${{ secrets.DB_HOST }}
           DB_NAME=${{ secrets.DB_NAME }}
           DB_PORT=${{ secrets.DB_PORT }}
