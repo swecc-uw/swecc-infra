@@ -57,6 +57,7 @@ jobs:
           VERIFIED_EMAIL_ROLE_ID=${{ secrets.VERIFIED_EMAIL_ROLE_ID }}
           COHORT_CATEGORY_ID=${{ secrets.COHORT_CATEGORY_ID }}
           TIMELINE_CHANNEL=${{ secrets.TIMELINE_CHANNEL }}
+          KNOWLEDGE_API_KEY=${{ secrets.KNOWLEDGE_API_KEY }}
           EOF
 
       - name: Create Chronos Config
@@ -180,6 +181,8 @@ jobs:
         run: |
           # Same Postgres and RabbitMQ as server; dedicated KNOWLEDGE_RABBIT_* login
           # (created by s/ops/deploy.sh in swecc-core on each knowledge deploy).
+          # KNOWLEDGE_API_KEY is also in bot_env: the bot sends it, the service checks it.
+          # Unset or empty = the service refuses the bot's requests; capture still works.
           # KNOWLEDGE_CHANNEL_IDS unset or empty = nothing is captured.
           cat > configs/knowledge_env.txt << EOF
           DB_HOST=${{ secrets.DB_HOST }}
@@ -193,6 +196,7 @@ jobs:
           KNOWLEDGE_RABBIT_USER=${{ secrets.KNOWLEDGE_RABBIT_USER }}
           KNOWLEDGE_RABBIT_PASS=${{ secrets.KNOWLEDGE_RABBIT_PASS }}
           KNOWLEDGE_CHANNEL_IDS=${{ secrets.KNOWLEDGE_CHANNEL_IDS }}
+          KNOWLEDGE_API_KEY=${{ secrets.KNOWLEDGE_API_KEY }}
           EOF
 
       - name: Extract and prepare configs for comparison
