@@ -181,9 +181,9 @@ jobs:
         run: |
           # Same Postgres and RabbitMQ as server; dedicated KNOWLEDGE_RABBIT_* login
           # (created by s/ops/deploy.sh in swecc-core on each knowledge deploy).
-          # KNOWLEDGE_CHANNEL_IDS unset or empty = nothing is captured.
           # KNOWLEDGE_API_KEY is also in bot_env: the bot sends it, the service checks it.
           # Unset or empty = the service refuses the bot's requests; capture still works.
+          # KNOWLEDGE_CHANNEL_IDS unset or empty = nothing is captured.
           cat > configs/knowledge_env.txt << EOF
           DB_HOST=${{ secrets.DB_HOST }}
           DB_NAME=${{ secrets.DB_NAME }}
